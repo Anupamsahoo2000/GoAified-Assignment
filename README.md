@@ -4,7 +4,7 @@ An AI-powered internal HR & IT Helpdesk Assistant built with **LangGraph**, **Fa
 
 ## Architecture
 
-- **Agent Orchestration (`src/goaified_assignment/agent/graph.py`)**: Compiled LangGraph `StateGraph` (`input_guardrail -> agent <-> tools -> output_guardrail`) with `MemorySaver` per-session memory and OpenRouter LLM (`qwen/qwen3.8-27b` default).
+- **Agent Orchestration (`src/goaified_assignment/agent/graph.py`)**: Compiled LangGraph `StateGraph` (`input_guardrail -> agent <-> tools -> output_guardrail`) with `MemorySaver` per-session memory and Groq `ChatGroq` LLM (`qwen/qwen3.8-27b` default).
 - **Guardrails (`src/goaified_assignment/agent/guardrails.py`)**:
   - **Input Guardrail**: Regex + LLM-fallback detection for prompt injection and out-of-scope requests.
   - **Output Guardrail**: Automatic PII redaction (SSNs, emails, phone numbers, salaries) and `[source_doc | section]` citation extraction.
@@ -34,9 +34,9 @@ cp .env.example .env
 
 Required variables:
 - `DATABASE_URL` (default: `postgresql://postgres:2505@localhost:5432/helpdesk`)
-- `OPENROUTER_API_KEY`
+- `OPENROUTER_API_KEY` (for Fish Audio S3 Pro TTS)
 - `GEMINI_API_KEY` (or `GOOGLE_API_KEY`)
-- `GROQ_API_KEY` (for voice transcription)
+- `GROQ_API_KEY` (for `ChatGroq` LLM and Whisper STT)
 
 Optional:
 - `MONDAY_API_KEY` and `MONDAY_BOARD_ID` (for monday.com ticket sync)

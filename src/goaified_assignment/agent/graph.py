@@ -9,7 +9,7 @@ from langchain_core.messages import (
     ToolMessage,
 )
 from langchain_core.tools import tool
-from langchain_openai import ChatOpenAI
+from langchain_groq import ChatGroq
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
@@ -136,10 +136,9 @@ def build_helpdesk_graph(
     llm: Any = None,
 ):
     """Build and compile the HR/IT helpdesk LangGraph with guardrails and MemorySaver."""
-    base_llm = llm or ChatOpenAI(
+    base_llm = llm or ChatGroq(
         model=settings.llm_model,
-        base_url=settings.openrouter_base_url,
-        api_key=settings.openrouter_api_key,
+        api_key=settings.groq_api_key,
         temperature=0,
     )
     all_tools = [rag_search_tool, create_ticket_tool, *mcp_tools]

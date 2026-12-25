@@ -311,3 +311,21 @@ async def test_extract_sources_returns_empty_on_unanswerable_and_prefers_final_a
         session_id="s-selective",
     )
     assert res_s["sources"] == ["hr_policy.md | Leave Policy"]
+
+
+def test_build_helpdesk_graph_defaults_to_chatgroq(monkeypatch):
+    captured: dict = {}
+
+    class DummyGroq:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+
+        def bind_tools(self, tools):
+            return self
+
+    monkeypatch.setattr("goaified_assignment.agent.graph.ChatGroq", DummyGroq)
+    settings = Settings(_env_file=None, groq_api_key="groq-test-key", llm_model="qwen/qwen3.8-27b")
+    build_helpdesk_graph(mcp_tools=[], settings=settings)
+    assert captured["model"] == "qwen/qwen3.8-27b"
+    assert captured["api_key"] == "groq-test-key"
+    assert captured["temperature"] == 0
