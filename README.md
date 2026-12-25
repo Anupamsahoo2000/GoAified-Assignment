@@ -15,7 +15,6 @@ An AI-powered internal HR & IT Helpdesk Assistant built with **LangGraph**, **Fa
   - `get_employee_profile(employee_id)`
   - `list_employee_tickets(employee_id)`
   - `run_readonly_sql(query)` (validated single `SELECT` query, capped at 25 rows)
-- **Ticket Creation (`src/goaified_assignment/tools/tickets.py`)**: `create_ticket` persists new HR/IT tickets (`HR`/`IT`, `low`/`medium`/`high`) in PostgreSQL.
 - **FastAPI & Voice Interface (`src/goaified_assignment/api/app.py`, `src/goaified_assignment/voice/stt_tts.py`, `static/index.html`)**:
   - `GET /` — Web chat & voice UI
   - `GET /health` — Database readiness check

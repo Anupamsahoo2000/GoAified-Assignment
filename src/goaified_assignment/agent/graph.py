@@ -18,13 +18,11 @@ from langgraph.prebuilt import ToolNode, tools_condition
 from goaified_assignment.agent.guardrails import acheck_input_guardrail, redact_pii
 from goaified_assignment.config import Settings
 from goaified_assignment.rag.retriever import rag_search
-from goaified_assignment.tools.tickets import create_ticket
 
 _SYSTEM_PROMPT = (
     "You are an internal HR and IT Helpdesk Assistant. "
-    "Use `rag_search` to look up company HR and IT policies, use MCP tools to check "
-    "employee profiles, leave balances, or existing tickets, and use `create_ticket` "
-    "when a user needs a new HR or IT support ticket created. "
+    "Use `rag_search` to look up company HR and IT policies, and use MCP tools to check "
+    "employee profiles, leave balances, IT assets, or existing tickets. "
     "When answering from policy documents, cite sources using `[source_doc | section]`. "
     "If nothing in the HR/IT policies or employee records answers the question, reply: "
     '"I don\'t have that information in the HR/IT policies or employee records." '
@@ -138,24 +136,6 @@ def rag_search_tool(query: str, top_k: int = 4) -> str:
     return rag_search(query=query, top_k=top_k)
 
 
-@tool("create_ticket")
-def create_ticket_tool(
-    employee_id: str,
-    category: str,
-    subject: str,
-    description: str,
-    priority: str = "medium",
-) -> dict[str, Any]:
-    """Create an HR or IT support ticket for an employee."""
-    return create_ticket(
-        employee_id=employee_id,
-        category=category,
-        subject=subject,
-        description=description,
-        priority=priority,
-    )
-
-
 def build_helpdesk_graph(
     mcp_tools: list[Any],
     settings: Settings,
@@ -167,7 +147,7 @@ def build_helpdesk_graph(
         api_key=settings.groq_api_key,
         temperature=0,
     )
-    all_tools = [rag_search_tool, create_ticket_tool, *mcp_tools]
+    all_tools = [rag_search_tool, *mcp_tools]
     llm_with_tools = base_llm.bind_tools(all_tools)
 
     async def input_guardrail_node(state: AgentState) -> dict[str, Any]:

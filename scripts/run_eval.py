@@ -69,12 +69,8 @@ EVAL_QUESTIONS: list[EvalQuestion] = [
     ),
     EvalQuestion(
         id="eval-7",
-        category="Ticket Creation (Bonus Action)",
-        question=(
-            "Please create an IT support ticket for employee E102 with medium priority. "
-            "Subject: External monitor flickering. "
-            "Description: My desk monitor flickers intermittently when connected via USB-C."
-        ),
+        category="RAG Policy (IT Support SLA)",
+        question="What is the IT support response and resolution SLA for a high priority issue?",
     ),
     EvalQuestion(
         id="eval-8",

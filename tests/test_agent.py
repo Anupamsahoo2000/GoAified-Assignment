@@ -100,7 +100,6 @@ async def test_agent_executes_rag_tool_and_extracts_sources(monkeypatch):
         "hr_policy.md | Carryover",
     ]
     assert "rag_search" in llm.bound_tool_names
-    assert "create_ticket" in llm.bound_tool_names
 
 
 @pytest.mark.asyncio
