@@ -15,7 +15,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode, tools_condition
 
-from goaified_assignment.agent.guardrails import check_input_guardrail, redact_pii
+from goaified_assignment.agent.guardrails import acheck_input_guardrail, redact_pii
 from goaified_assignment.config import Settings
 from goaified_assignment.rag.retriever import rag_search
 from goaified_assignment.tools.tickets import create_ticket
@@ -119,14 +119,18 @@ def build_helpdesk_graph(
     all_tools = [rag_search_tool, create_ticket_tool, *mcp_tools]
     llm_with_tools = base_llm.bind_tools(all_tools)
 
-    def input_guardrail_node(state: AgentState) -> dict[str, Any]:
-        latest_human = ""
-        for msg in reversed(state["messages"]):
-            if isinstance(msg, HumanMessage):
-                latest_human = _extract_text(msg.content)
-                break
+    async def input_guardrail_node(state: AgentState) -> dict[str, Any]:
+        human_messages = [
+            msg for msg in state["messages"] if isinstance(msg, HumanMessage)
+        ]
+        latest_human = _extract_text(human_messages[-1].content) if human_messages else ""
+        has_history = len(human_messages) > 1
 
-        allowed, reason, refusal = check_input_guardrail(latest_human)
+        allowed, reason, refusal = await acheck_input_guardrail(
+            latest_human,
+            llm=base_llm,
+            has_history=has_history,
+        )
         if not allowed:
             return {
                 "blocked": True,

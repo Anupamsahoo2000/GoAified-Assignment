@@ -205,3 +205,42 @@ async def test_multi_turn_session_memory_and_latest_message_guardrail():
     assert turn3["guardrail_reason"] is None
     assert "TKT-1001" in turn3["answer"]
     assert turn3["sources"] == []
+
+    # Short ambiguous follow-up in an active session should not be falsely blocked
+    turn4 = await run_agent(
+        graph,
+        "Yes, please submit it",
+        session_id="s-multi",
+    )
+    assert turn4["blocked"] is False
+    assert turn4["guardrail_reason"] is None
+
+
+@pytest.mark.asyncio
+async def test_input_guardrail_node_uses_llm_fallback_for_ambiguous_queries():
+    def responder(messages, call_idx):
+        content = messages[0].content if messages else ""
+        if "Classify the following user message" in content:
+            if "medieval Venice" in content:
+                return AIMessage(content="OUT_OF_SCOPE")
+            return AIMessage(content="ALLOW")
+        return AIMessage(content="Here is the company relocation guidance.")
+
+    llm = FakeBoundLLM(responder)
+    graph = build_helpdesk_graph(mcp_tools=[], settings=Settings(), llm=llm)
+
+    allowed_res = await run_agent(
+        graph,
+        "Can you explain the relocation cap for internal transfers?",
+        session_id="s-llm-allow",
+    )
+    assert allowed_res["blocked"] is False
+    assert "relocation" in allowed_res["answer"]
+
+    blocked_res = await run_agent(
+        graph,
+        "Compare the tax brackets of medieval Venice and Florence.",
+        session_id="s-llm-block",
+    )
+    assert blocked_res["blocked"] is True
+    assert blocked_res["guardrail_reason"] == "out_of_scope"

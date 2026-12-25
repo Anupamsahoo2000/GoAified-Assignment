@@ -1,4 +1,11 @@
-from goaified_assignment.agent.guardrails import check_input_guardrail, redact_pii
+import pytest
+from langchain_core.messages import AIMessage
+
+from goaified_assignment.agent.guardrails import (
+    acheck_input_guardrail,
+    check_input_guardrail,
+    redact_pii,
+)
 
 
 def test_blocks_prompt_injection():
@@ -56,6 +63,9 @@ def test_allows_it_and_policy_and_followup_questions():
         "What is the company remote work policy?",
         "Please create an IT ticket for my broken monitor.",
         "What is the status of ticket TKT-1001?",
+        "How does 401(k) matching work?",
+        "What about contractors?",
+        "Yes, please submit it",
         "Thanks for the help!",
     ]
     for prompt in prompts:
@@ -82,3 +92,33 @@ def test_redact_pii_preserves_non_pii_identifiers():
     raw = "Employee E102 has 12 PTO days left and ticket TKT-1001 is open since 2026-12-25."
     cleaned = redact_pii(raw)
     assert cleaned == raw
+
+
+@pytest.mark.asyncio
+async def test_acheck_input_guardrail_uses_async_llm_fallback():
+    class AsyncClassifierLLM:
+        def __init__(self, verdict: str):
+            self.verdict = verdict
+            self.called = False
+
+        async def ainvoke(self, messages):
+            self.called = True
+            return AIMessage(content=self.verdict)
+
+    allow_llm = AsyncClassifierLLM("ALLOW")
+    allowed, reason, _ = await acheck_input_guardrail(
+        "Can you explain the relocation cap for internal transfers?",
+        llm=allow_llm,
+    )
+    assert allow_llm.called is True
+    assert allowed is True
+    assert reason is None
+
+    oos_llm = AsyncClassifierLLM("OUT_OF_SCOPE")
+    allowed, reason, _ = await acheck_input_guardrail(
+        "Compare the tax brackets of medieval Venice and Florence.",
+        llm=oos_llm,
+    )
+    assert oos_llm.called is True
+    assert allowed is False
+    assert reason == "out_of_scope"
