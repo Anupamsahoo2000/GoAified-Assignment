@@ -28,10 +28,36 @@ _SYSTEM_PROMPT = (
     "When answering from policy documents, cite sources using `[source_doc | section]`. "
     "If nothing in the HR/IT policies or employee records answers the question, reply: "
     '"I don\'t have that information in the HR/IT policies or employee records." '
-    "Never expose sensitive PII such as SSNs, personal emails, phone numbers, or salaries."
+    "Never expose sensitive PII such as SSNs, personal emails, phone numbers, or salaries. "
+    "Always reply in plain text only—do not use Markdown formatting (no **bold**, *italics*, # headings, backticks, or markdown tables)."
 )
 
 _SOURCE_PATTERN = re.compile(r"\[([^\]|\n]+\|[^\]\n]+)\]")
+
+
+def _strip_markdown(text: str) -> str:
+    """Convert common Markdown formatting into clean plain text."""
+    text = re.sub(r"```[^\n]*\n?", "", text)
+    text = re.sub(r"`([^`\n]+)`", r"\1", text)
+    text = re.sub(r"(?m)^#{1,6}\s+", "", text)
+    text = re.sub(r"\*\*([^\*\n]+)\*\*", r"\1", text)
+    text = re.sub(r"__([^_\n]+)__", r"\1", text)
+    text = re.sub(r"(?<!\w)\*([^\*\n]+)\*(?!\w)", r"\1", text)
+    text = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r"\1 (\2)", text)
+
+    cleaned_lines: list[str] = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if re.fullmatch(r"\|?(?:\s*:?-{2,}:?\s*\|)+\s*:?-{0,}:?\s*\|?", stripped):
+            continue
+        if stripped.startswith("|") and stripped.endswith("|") and stripped.count("|") >= 2:
+            cells = [cell.strip() for cell in stripped.strip("|").split("|") if cell.strip()]
+            cleaned_lines.append(": ".join(cells) if len(cells) == 2 else " | ".join(cells))
+        else:
+            cleaned_lines.append(line)
+
+    result = "\n".join(cleaned_lines)
+    return re.sub(r"\n{3,}", "\n\n", result).strip()
 
 
 class AgentState(TypedDict):
@@ -200,7 +226,7 @@ def build_helpdesk_graph(
         if last_ai is None:
             return {"sources": sources}
 
-        cleaned = redact_pii(_extract_text(last_ai.content))
+        cleaned = _strip_markdown(redact_pii(_extract_text(last_ai.content)))
         updated_ai = AIMessage(id=last_ai.id, content=cleaned)
         return {
             "messages": [updated_ai],

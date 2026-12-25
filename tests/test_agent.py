@@ -329,3 +329,32 @@ def test_build_helpdesk_graph_defaults_to_chatgroq(monkeypatch):
     assert captured["model"] == "qwen/qwen3.8-27b"
     assert captured["api_key"] == "groq-test-key"
     assert captured["temperature"] == 0
+
+
+@pytest.mark.asyncio
+async def test_output_guardrail_strips_markdown_while_keeping_sources():
+    def responder(messages, call_idx):
+        return AIMessage(
+            content=(
+                "## Leave Summary\n\n"
+                "**Priya Nair (E102)** has:\n"
+                "| Type | Remaining |\n"
+                "| --- | --- |\n"
+                "| Annual leave | `16` days |\n\n"
+                "[hr_leave_policy.md | Annual Leave]"
+            )
+        )
+
+    graph = build_helpdesk_graph(
+        mcp_tools=[],
+        settings=Settings(),
+        llm=FakeBoundLLM(responder),
+    )
+    result = await run_agent(graph, "How many leave days does E102 have left?", session_id="s-md")
+    assert "**" not in result["answer"]
+    assert "##" not in result["answer"]
+    assert "`" not in result["answer"]
+    assert "| --- |" not in result["answer"]
+    assert "Priya Nair (E102) has:" in result["answer"]
+    assert "Annual leave: 16 days" in result["answer"]
+    assert result["sources"] == ["hr_leave_policy.md | Annual Leave"]
