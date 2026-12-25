@@ -125,6 +125,19 @@ def embed_texts(texts: list[str], settings: Settings) -> list[list[float]]:
     return vectors
 
 
+_INIT_SQL_PATH = Path(__file__).resolve().parents[3] / "db" / "init.sql"
+
+
+def _ensure_schema(cur: psycopg.Cursor) -> None:
+    """Create schema and seed data from db/init.sql if policy_chunks is missing."""
+    cur.execute("SELECT to_regclass('public.policy_chunks')")
+    row = cur.fetchone()
+    if row is None or row[0] is None:
+        if not _INIT_SQL_PATH.exists():
+            raise FileNotFoundError(f"Schema init file not found: {_INIT_SQL_PATH}")
+        cur.execute(_INIT_SQL_PATH.read_text(encoding="utf-8"))
+
+
 def ingest_policies(
     policies_dir: Path,
     settings: Settings,
@@ -143,6 +156,7 @@ def ingest_policies(
 
     with psycopg.connect(settings.database_url) as conn:
         with conn.cursor() as cur:
+            _ensure_schema(cur)
             cur.execute("SELECT COUNT(*) FROM policy_chunks")
             row = cur.fetchone()
             existing_count = int(row[0]) if row else 0
