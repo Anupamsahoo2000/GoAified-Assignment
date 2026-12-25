@@ -42,6 +42,16 @@ class VoiceResponse(BaseModel):
     tts_fallback: bool
 
 
+class TTSRequest(BaseModel):
+    text: str
+
+
+class TTSResponse(BaseModel):
+    audio_base64: str | None = None
+    audio_mime: str | None = None
+    tts_fallback: bool
+
+
 def _get_app_settings(app: FastAPI) -> Settings:
     settings = getattr(app.state, "settings", None)
     if settings is None:
@@ -188,6 +198,23 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
             sources=result.get("sources", []),
             blocked=bool(result.get("blocked", False)),
             guardrail_reason=result.get("guardrail_reason"),
+            audio_base64=audio_b64,
+            audio_mime=audio_mime,
+            tts_fallback=tts_fallback,
+        )
+
+    @app_instance.post("/api/tts", response_model=TTSResponse)
+    async def text_to_speech(payload: TTSRequest) -> TTSResponse:
+        text = payload.text.strip()
+        if not text:
+            raise HTTPException(status_code=400, detail="Text must not be empty.")
+        settings = _get_app_settings(app_instance)
+        audio_b64, audio_mime, tts_fallback = await asyncio.to_thread(
+            synthesize_speech,
+            text,
+            settings,
+        )
+        return TTSResponse(
             audio_base64=audio_b64,
             audio_mime=audio_mime,
             tts_fallback=tts_fallback,

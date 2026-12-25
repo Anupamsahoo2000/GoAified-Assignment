@@ -296,3 +296,23 @@ def test_lifespan_passes_database_url_to_mcp_and_ingests_policies():
         "DATABASE_URL": "postgresql://postgres:secret@db:5432/helpdesk"
     }
     mock_build_graph.assert_called_once_with(mcp_tools=[], settings=fake_settings)
+
+
+def test_tts_endpoint_rejects_empty_and_returns_audio():
+    app = create_app(init_lifespan=False)
+    client = TestClient(app)
+
+    empty_res = client.post("/api/tts", json={"text": "   "})
+    assert empty_res.status_code == 400
+
+    with patch(
+        "goaified_assignment.api.app.synthesize_speech",
+        return_value=("ZmFrZS1tcDM=", "audio/mpeg", False),
+    ):
+        ok_res = client.post("/api/tts", json={"text": "You have 16 annual leave days left."})
+    assert ok_res.status_code == 200
+    assert ok_res.json() == {
+        "audio_base64": "ZmFrZS1tcDM=",
+        "audio_mime": "audio/mpeg",
+        "tts_fallback": False,
+    }

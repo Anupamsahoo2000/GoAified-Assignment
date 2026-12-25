@@ -211,6 +211,33 @@
       opacity: 0.6;
       cursor: not-allowed;
     }
+
+    .msg-actions {
+      margin-top: 8px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-speak {
+      background: rgba(15, 23, 42, 0.45);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .btn-speak:hover:not(:disabled) {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .btn-speak.speaking {
+      color: #ffffff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
   </style>
 </head>
 <body>
@@ -302,8 +329,74 @@
         div.appendChild(sourcesEl);
       }
 
+      if (role === "assistant" && text) {
+        const actionsEl = document.createElement("div");
+        actionsEl.className = "msg-actions";
+        const speakBtn = document.createElement("button");
+        speakBtn.type = "button";
+        speakBtn.className = "btn-speak";
+        speakBtn.textContent = "🔊 Listen";
+        speakBtn.title = "Read answer aloud";
+        speakBtn.addEventListener("click", () => toggleSpeakAnswer(text, speakBtn));
+        actionsEl.appendChild(speakBtn);
+        div.appendChild(actionsEl);
+      }
+
       chatLog.appendChild(div);
       chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    let activeAudio = null;
+    let activeSpeakBtn = null;
+
+    function stopSpeaking() {
+      if (activeAudio) {
+        activeAudio.pause();
+        activeAudio.currentTime = 0;
+        activeAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (activeSpeakBtn) {
+        activeSpeakBtn.classList.remove("speaking");
+        activeSpeakBtn.textContent = "🔊 Listen";
+        activeSpeakBtn = null;
+      }
+    }
+
+    async function toggleSpeakAnswer(text, btn) {
+      if (activeSpeakBtn === btn) {
+        stopSpeaking();
+        return;
+      }
+      stopSpeaking();
+      activeSpeakBtn = btn;
+      btn.classList.add("speaking");
+      btn.textContent = "⏹ Stop";
+
+      try {
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        const { data } = await readJsonSafely(res);
+        if (activeSpeakBtn !== btn) return;
+        if (res.ok && data && data.audio_base64 && !data.tts_fallback) {
+          const mime = data.audio_mime || "audio/mpeg";
+          const audio = new Audio(`data:${mime};base64,${data.audio_base64}`);
+          activeAudio = audio;
+          audio.onended = () => {
+            if (activeSpeakBtn === btn) stopSpeaking();
+          };
+          audio.play().catch(() => speakFallback(text, btn));
+        } else {
+          speakFallback(text, btn);
+        }
+      } catch {
+        if (activeSpeakBtn === btn) speakFallback(text, btn);
+      }
     }
 
     function setBusy(busy, statusText = "Ready") {
@@ -314,10 +407,19 @@
       statusBar.textContent = statusText;
     }
 
-    function speakFallback(text) {
-      if (!("speechSynthesis" in window) || !text) return;
+    function speakFallback(text, btn = null) {
+      if (!("speechSynthesis" in window) || !text) {
+        if (btn && activeSpeakBtn === btn) stopSpeaking();
+        return;
+      }
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
+      utterance.onend = () => {
+        if (btn && activeSpeakBtn === btn) stopSpeaking();
+      };
+      utterance.onerror = () => {
+        if (btn && activeSpeakBtn === btn) stopSpeaking();
+      };
       window.speechSynthesis.speak(utterance);
     }
 
