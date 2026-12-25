@@ -391,7 +391,9 @@
       }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        statusBar.textContent = "Microphone is not supported in this browser.";
+        statusBar.textContent = window.isSecureContext
+          ? "Microphone is not supported in this browser."
+          : "Microphone requires http://localhost:8000 (not 0.0.0.0) or HTTPS.";
         return;
       }
 
