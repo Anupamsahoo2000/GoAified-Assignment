@@ -5,27 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HR &amp; IT Helpdesk Assistant</title>
   <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070b14;
-      --bg-glow-1: rgba(59, 130, 246, 0.16);
-      --bg-glow-2: rgba(139, 92, 246, 0.12);
-      --surface: rgba(17, 24, 39, 0.78);
-      --surface-solid: #111827;
-      --surface-alt: rgba(30, 41, 59, 0.85);
-      --border: rgba(148, 163, 184, 0.18);
-      --border-strong: rgba(148, 163, 184, 0.3);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-2: #6366f1;
-      --accent-hover: #2563eb;
-      --danger: #ef4444;
-      --danger-bg: rgba(239, 68, 68, 0.12);
-      --success: #10b981;
-      --badge-bg: rgba(59, 130, 246, 0.14);
-      --badge-text: #93c5fd;
-      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --color-primary: #1E3A5F;
+      --color-on-primary: #FFFFFF;
+      --color-secondary: #2563EB;
+      --color-on-secondary: #FFFFFF;
+      --color-accent: #059669;
+      --color-background: #F8FAFC;
+      --color-foreground: #0F172A;
+      --color-card: #FFFFFF;
+      --color-muted: #F1F5F9;
+      --color-muted-foreground: #475569;
+      --color-border: #E2E8F0;
+      --color-destructive: #DC2626;
+      --color-destructive-bg: #FEF2F2;
+      --color-destructive-border: #FECACA;
+      --color-ring: #1E3A5F;
+      --color-badge-bg: #EFF6FF;
+      --color-badge-text: #1D4ED8;
+      --color-badge-border: #BFDBFE;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --font-heading: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-body: "Work Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --color-primary: #3B82F6;
+      --color-on-primary: #FFFFFF;
+      --color-secondary: #60A5FA;
+      --color-background: #0B1120;
+      --color-foreground: #F8FAFC;
+      --color-card: #111827;
+      --color-muted: #1E293B;
+      --color-muted-foreground: #94A3B8;
+      --color-border: #1F2937;
+      --color-destructive: #EF4444;
+      --color-destructive-bg: rgba(239, 68, 68, 0.14);
+      --color-destructive-border: rgba(239, 68, 68, 0.4);
+      --color-ring: #60A5FA;
+      --color-badge-bg: rgba(59, 130, 246, 0.16);
+      --color-badge-text: #93C5FD;
+      --color-badge-border: rgba(147, 197, 253, 0.3);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -34,128 +61,216 @@
 
     body {
       margin: 0;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 15% 10%, var(--bg-glow-1), transparent 42%),
-        radial-gradient(circle at 85% 90%, var(--bg-glow-2), transparent 42%),
-        var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      background: var(--color-background);
+      color: var(--color-foreground);
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
     }
 
-    .app {
-      width: 100%;
-      max-width: 920px;
-      display: flex;
-      flex-direction: column;
+    .shell {
+      display: grid;
+      grid-template-columns: 280px 1fr;
       height: 100vh;
-      padding: 18px 16px;
-      gap: 12px;
+      max-width: 1360px;
+      margin: 0 auto;
     }
 
-    header {
+    /* Sidebar */
+    .sidebar {
+      background: var(--color-card);
+      border-right: 1px solid var(--color-border);
+      padding: 20px 16px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 18px;
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: var(--shadow-lg);
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
-      min-width: 0;
     }
 
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--color-primary);
+      color: var(--color-on-primary);
       display: grid;
       place-items: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-family: var(--font-heading);
       font-size: 1.05rem;
       font-weight: 700;
-      color: #ffffff;
-      flex-shrink: 0;
-      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.35);
-    }
-
-    .brand-text h1 {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 650;
       letter-spacing: -0.01em;
+      margin: 0;
+      color: var(--color-foreground);
     }
 
-    .brand-text p {
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--color-muted-foreground);
       margin: 2px 0 0;
-      font-size: 0.76rem;
-      color: var(--muted);
     }
 
-    .header-meta {
+    .sidebar-section-title {
+      font-family: var(--font-heading);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-muted-foreground);
+      margin: 0 0 8px;
+    }
+
+    .quick-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chip {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--color-muted);
+      color: var(--color-foreground);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: var(--font-body);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .chip:hover {
+      background: var(--color-badge-bg);
+      border-color: var(--color-badge-border);
+    }
+
+    .chip svg {
+      flex-shrink: 0;
+      color: var(--color-secondary);
+    }
+
+    .capability-card {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--color-muted);
+      border: 1px solid var(--color-border);
+      font-size: 0.8rem;
+      color: var(--color-muted-foreground);
+    }
+
+    .capability-card strong {
+      display: block;
+      font-family: var(--font-heading);
+      color: var(--color-foreground);
+      margin-bottom: 4px;
+      font-size: 0.84rem;
+    }
+
+    /* Main Workspace */
+    .main {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
+      padding: 16px 20px;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-wrap {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.78rem;
-      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--color-muted-foreground);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-accent);
       flex-shrink: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .session-pill {
       padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.1);
-      border: 1px solid var(--border);
+      background: var(--color-muted);
+      border: 1px solid var(--color-border);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
+      color: var(--color-muted-foreground);
     }
 
-    .btn-secondary {
-      background: rgba(30, 41, 59, 0.9);
-      color: var(--text);
-      border: 1px solid var(--border);
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 12px;
+      background: var(--color-card);
+      color: var(--color-foreground);
+      border: 1px solid var(--color-border);
       border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 0.8rem;
+      font-family: var(--font-body);
+      font-size: 0.83rem;
       font-weight: 500;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      transition: background 0.18s ease, border-color 0.18s ease;
     }
 
-    .btn-secondary:hover:not(:disabled) {
-      background: rgba(51, 65, 85, 0.95);
-      border-color: var(--border-strong);
-    }
-
-    .btn-secondary:active:not(:disabled) {
-      transform: scale(0.98);
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--color-muted);
     }
 
     .chat-log {
       flex: 1;
       overflow-y: auto;
-      background: var(--surface);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      box-shadow: var(--shadow-lg);
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
     }
 
     .chat-log::-webkit-scrollbar {
@@ -163,69 +278,65 @@
     }
 
     .chat-log::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.25);
+      background: var(--color-border);
       border-radius: 999px;
     }
 
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .msg {
-      max-width: 80%;
-      padding: 12px 16px;
-      line-height: 1.52;
+      max-width: 78%;
+      padding: 13px 16px;
+      line-height: 1.55;
       white-space: pre-wrap;
       word-break: break-word;
       font-size: 0.94rem;
-      animation: fadeUp 0.18s ease-out;
+      animation: fadeSlide 0.18s ease-out;
     }
 
     .msg-role {
-      font-size: 0.7rem;
+      font-family: var(--font-heading);
+      font-size: 0.72rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      margin-bottom: 5px;
-      opacity: 0.72;
+      margin-bottom: 4px;
+      opacity: 0.78;
     }
 
     .msg.user {
       align-self: flex-end;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #ffffff;
-      border-radius: 18px 18px 4px 18px;
-      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.25);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      border-radius: 14px 14px 4px 14px;
+      box-shadow: var(--shadow-sm);
     }
 
     .msg.assistant {
       align-self: flex-start;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 18px 18px 18px 4px;
+      background: var(--color-muted);
+      color: var(--color-foreground);
+      border: 1px solid var(--color-border);
+      border-radius: 14px 14px 14px 4px;
     }
 
     .msg.blocked {
-      border-color: rgba(239, 68, 68, 0.55);
-      background: var(--danger-bg);
+      background: var(--color-destructive-bg);
+      border-color: var(--color-destructive-border);
     }
 
     .guardrail-tag {
       display: inline-block;
       margin-bottom: 8px;
-      padding: 3px 9px;
+      padding: 2px 9px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 600;
-      background: var(--danger);
-      color: #ffffff;
+      background: var(--color-destructive);
+      color: #FFFFFF;
     }
 
     .sources {
@@ -236,172 +347,165 @@
     }
 
     .source-badge {
-      background: var(--badge-bg);
-      color: var(--badge-text);
-      border: 1px solid rgba(147, 197, 253, 0.26);
+      background: var(--color-badge-bg);
+      color: var(--color-badge-text);
+      border: 1px solid var(--color-badge-border);
       border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 0.73rem;
+      padding: 2px 10px;
+      font-size: 0.74rem;
+      font-weight: 500;
     }
 
     .msg-actions {
       margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid var(--color-border);
       display: flex;
       justify-content: flex-end;
       gap: 6px;
       flex-wrap: wrap;
     }
 
-    .btn-speak {
-      background: rgba(15, 23, 42, 0.4);
-      color: rgba(241, 245, 249, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 8px;
+    .msg.user .msg-actions {
+      border-top-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-msg {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 30px;
       padding: 4px 10px;
-      font-size: 0.75rem;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: 0.76rem;
       font-weight: 500;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      border: 1px solid var(--color-border);
+      background: var(--color-card);
+      color: var(--color-muted-foreground);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn-speak:hover:not(:disabled) {
-      background: rgba(15, 23, 42, 0.7);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.3);
+    .btn-msg:hover:not(:disabled) {
+      color: var(--color-foreground);
+      border-color: var(--color-secondary);
     }
 
-    .btn-speak.speaking {
-      color: #ffffff;
-      background: var(--accent);
-      border-color: var(--accent);
+    .msg.user .btn-msg {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #FFFFFF;
     }
 
-    .quick-prompts {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
+    .msg.user .btn-msg:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.24);
     }
 
-    .chip {
-      background: rgba(30, 41, 59, 0.72);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.76rem;
-      cursor: pointer;
-      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    .btn-msg.speaking {
+      background: var(--color-secondary);
+      border-color: var(--color-secondary);
+      color: var(--color-on-secondary);
     }
 
-    .chip:hover {
-      color: var(--text);
-      border-color: rgba(59, 130, 246, 0.5);
-      background: rgba(59, 130, 246, 0.12);
-    }
-
-    .status-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      min-height: 20px;
-      padding-left: 4px;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--success);
-      flex-shrink: 0;
-    }
-
+    /* Composer */
     .composer {
       display: flex;
       gap: 8px;
       align-items: center;
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 12px;
-      box-shadow: var(--shadow-lg);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow-md);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .composer:focus-within {
-      border-color: rgba(59, 130, 246, 0.6);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18), var(--shadow-lg);
+      border-color: var(--color-secondary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14), var(--shadow-md);
     }
 
     .composer input {
       flex: 1;
+      min-width: 0;
+      min-height: 44px;
       background: transparent;
       border: none;
-      color: var(--text);
+      color: var(--color-foreground);
+      font-family: var(--font-body);
       font-size: 0.95rem;
       outline: none;
-      padding: 6px 4px;
-      min-width: 0;
+      padding: 6px 8px;
     }
 
     .composer input::placeholder {
-      color: rgba(148, 163, 184, 0.65);
+      color: var(--color-muted-foreground);
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #ffffff;
-      border: none;
+    .btn-mic,
+    .btn-primary,
+    .btn-cancel {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
       border-radius: 10px;
-      padding: 9px 16px;
+      font-family: var(--font-body);
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: filter 0.15s ease, transform 0.1s ease;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+    }
+
+    .btn-mic,
+    .btn-cancel {
+      background: var(--color-muted);
+      color: var(--color-foreground);
+      border: 1px solid var(--color-border);
+    }
+
+    .btn-mic:hover:not(:disabled),
+    .btn-cancel:hover:not(:disabled) {
+      background: var(--color-border);
+    }
+
+    .btn-primary {
+      background: var(--color-secondary);
+      color: var(--color-on-secondary);
+      border: 1px solid var(--color-secondary);
     }
 
     .btn-primary:hover:not(:disabled) {
-      filter: brightness(1.1);
+      background: var(--color-primary);
+      border-color: var(--color-primary);
     }
 
-    .btn-primary:active:not(:disabled) {
+    .btn-primary:active:not(:disabled),
+    .btn-mic:active:not(:disabled) {
       transform: scale(0.98);
     }
 
-    .btn-mic {
-      background: rgba(30, 41, 59, 0.9);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .btn-mic:hover:not(:disabled) {
-      border-color: var(--border-strong);
-      background: rgba(51, 65, 85, 0.95);
-    }
-
     @keyframes pulseMic {
-      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
-      70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
 
     .btn-mic.recording {
-      background: var(--danger);
-      border-color: var(--danger);
-      color: #ffffff;
+      background: var(--color-destructive);
+      border-color: var(--color-destructive);
+      color: #FFFFFF;
       animation: pulseMic 1.4s infinite;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--color-ring);
+      outline-offset: 2px;
     }
 
     button:disabled {
@@ -409,62 +513,111 @@
       cursor: not-allowed;
     }
 
-    @media (max-width: 640px) {
-      .app {
-        padding: 10px;
+    @media (max-width: 900px) {
+      .shell {
+        grid-template-columns: 1fr;
       }
-      header {
-        flex-direction: column;
-        align-items: flex-start;
+      .sidebar {
+        display: none;
+      }
+      .main {
+        padding: 10px;
       }
       .msg {
         max-width: 92%;
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Helpdesk navigation and quick prompts">
       <div class="brand">
-        <div class="brand-icon">AI</div>
-        <div class="brand-text">
-          <h1>HR &amp; IT Helpdesk Assistant</h1>
-          <p>Policies · Leave Balances · IT Assets · Support Tickets</p>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+        </div>
+        <div>
+          <h1 class="brand-title">HR &amp; IT Helpdesk</h1>
+          <p class="brand-sub">Acme Internal Assistant</p>
         </div>
       </div>
-      <div class="header-meta">
-        <span id="session-label" class="session-pill"></span>
-        <button id="new-session-btn" class="btn-secondary" type="button">New Session</button>
+
+      <div>
+        <h2 class="sidebar-section-title">Quick Questions</h2>
+        <div class="quick-list">
+          <button class="chip" type="button" data-prompt="How many leave days does E102 have left?">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+            E102 leave balance
+          </button>
+          <button class="chip" type="button" data-prompt="How many unused annual leave days can be carried over?">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            Leave carry-over policy
+          </button>
+          <button class="chip" type="button" data-prompt="What IT assets are currently assigned to employee E101?">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+            E101 IT assets
+          </button>
+          <button class="chip" type="button" data-prompt="Create an IT ticket for E102 about VPN timeout with high priority.">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+            Create IT ticket
+          </button>
+        </div>
       </div>
-    </header>
 
-    <main id="chat-log" class="chat-log"></main>
+      <div class="capability-card">
+        <strong>Protected &amp; Grounded</strong>
+        Policy RAG citations, Postgres MCP lookups, voice STT/TTS, PII redaction, and prompt-injection guardrails.
+      </div>
+    </aside>
 
-    <div class="quick-prompts" aria-label="Quick prompts">
-      <button class="chip" type="button" data-prompt="How many leave days does E102 have left?">E102 leave balance</button>
-      <button class="chip" type="button" data-prompt="How many unused annual leave days can be carried over?">Leave carry-over policy</button>
-      <button class="chip" type="button" data-prompt="What IT assets are currently assigned to employee E101?">E101 IT assets</button>
-      <button class="chip" type="button" data-prompt="Create an IT ticket for E102 about VPN timeout with high priority.">Create IT ticket</button>
-    </div>
+    <section class="main">
+      <header class="topbar">
+        <div class="status-wrap">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-bar" role="status" aria-live="polite">Ready</span>
+        </div>
+        <div class="topbar-actions">
+          <span id="session-label" class="session-pill"></span>
+          <button id="theme-toggle-btn" class="btn-ghost" type="button" aria-label="Toggle light or dark theme">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <span id="theme-label">Dark</span>
+          </button>
+          <button id="new-session-btn" class="btn-ghost" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            New Session
+          </button>
+        </div>
+      </header>
 
-    <div class="status-bar">
-      <span class="status-dot"></span>
-      <span id="status-bar">Ready</span>
-    </div>
+      <main id="chat-log" class="chat-log" aria-label="Conversation history"></main>
 
-    <form id="chat-form" class="composer">
-      <input
-        id="message-input"
-        name="message"
-        type="text"
-        placeholder="Ask about HR policies, leave balance, or IT support..."
-        autocomplete="off"
-      />
-      <button id="mic-btn" class="btn-mic" type="button" title="Record voice question">Mic</button>
-      <button id="cancel-mic-btn" class="btn-secondary" type="button" hidden title="Cancel voice recording">Cancel</button>
-      <button id="send-btn" class="btn-primary" type="submit">Send</button>
-    </form>
+      <form id="chat-form" class="composer">
+        <input
+          id="message-input"
+          name="message"
+          type="text"
+          aria-label="Ask an HR or IT question"
+          placeholder="Ask about HR policies, leave balance, or IT support..."
+          autocomplete="off"
+        />
+        <button id="mic-btn" class="btn-mic" type="button" title="Record voice question" aria-label="Record voice question">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          <span>Mic</span>
+        </button>
+        <button id="cancel-mic-btn" class="btn-cancel" type="button" hidden title="Cancel voice recording">Cancel</button>
+        <button id="send-btn" class="btn-primary" type="submit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          <span>Send</span>
+        </button>
+      </form>
+    </section>
   </div>
 
   <script>
@@ -477,6 +630,20 @@
     const statusBar = document.getElementById("status-bar");
     const sessionLabel = document.getElementById("session-label");
     const newSessionBtn = document.getElementById("new-session-btn");
+    const themeToggleBtn = document.getElementById("theme-toggle-btn");
+    const themeLabel = document.getElementById("theme-label");
+
+    const THEME_KEY = "helpdesk_theme";
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      themeLabel.textContent = theme === "dark" ? "Light" : "Dark";
+      localStorage.setItem(THEME_KEY, theme);
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
 
     const SESSION_KEY = "helpdesk_session_id";
     function generateSessionId() {
@@ -510,6 +677,36 @@
       chatLog.innerHTML = "";
       appendMessage("assistant", "Started a new helpdesk session. How can I help?");
     });
+
+    function svgIcon(type) {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("width", "13");
+      svg.setAttribute("height", "13");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "2");
+      svg.setAttribute("aria-hidden", "true");
+      if (type === "copy") {
+        svg.innerHTML = '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>';
+      } else if (type === "edit") {
+        svg.innerHTML = '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>';
+      } else if (type === "listen") {
+        svg.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>';
+      } else if (type === "stop") {
+        svg.innerHTML = '<rect width="12" height="12" x="6" y="6" rx="2"/>';
+      }
+      return svg;
+    }
+
+    function setBtnIconLabel(btn, iconType, label) {
+      btn.textContent = "";
+      btn.appendChild(svgIcon(iconType));
+      const span = document.createElement("span");
+      span.textContent = label;
+      btn.appendChild(span);
+    }
 
     function appendMessage(role, text, options = {}) {
       const div = document.createElement("div");
@@ -551,18 +748,18 @@
 
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
-        copyBtn.className = "btn-speak";
-        copyBtn.textContent = "📋 Copy";
+        copyBtn.className = "btn-msg";
         copyBtn.title = "Copy message";
+        setBtnIconLabel(copyBtn, "copy", "Copy");
         copyBtn.addEventListener("click", () => copyText(text, copyBtn));
         actionsEl.appendChild(copyBtn);
 
         if (role === "user") {
           const editBtn = document.createElement("button");
           editBtn.type = "button";
-          editBtn.className = "btn-speak";
-          editBtn.textContent = "✏️ Edit";
+          editBtn.className = "btn-msg";
           editBtn.title = "Edit and resend";
+          setBtnIconLabel(editBtn, "edit", "Edit");
           editBtn.addEventListener("click", () => {
             messageInput.value = text;
             messageInput.focus();
@@ -575,9 +772,9 @@
         if (role === "assistant") {
           const speakBtn = document.createElement("button");
           speakBtn.type = "button";
-          speakBtn.className = "btn-speak";
-          speakBtn.textContent = "🔊 Listen";
+          speakBtn.className = "btn-msg";
           speakBtn.title = "Read answer aloud";
+          setBtnIconLabel(speakBtn, "listen", "Listen");
           speakBtn.addEventListener("click", () => toggleSpeakAnswer(text, speakBtn));
           actionsEl.appendChild(speakBtn);
         }
@@ -603,11 +800,8 @@
           document.execCommand("copy");
           document.body.removeChild(ta);
         }
-        const prev = btn.textContent;
-        btn.textContent = "✓ Copied";
-        setTimeout(() => {
-          btn.textContent = prev;
-        }, 1500);
+        setBtnIconLabel(btn, "copy", "Copied");
+        setTimeout(() => setBtnIconLabel(btn, "copy", "Copy"), 1500);
       } catch {
         statusBar.textContent = "Could not copy to clipboard.";
       }
@@ -627,7 +821,7 @@
       }
       if (activeSpeakBtn) {
         activeSpeakBtn.classList.remove("speaking");
-        activeSpeakBtn.textContent = "🔊 Listen";
+        setBtnIconLabel(activeSpeakBtn, "listen", "Listen");
         activeSpeakBtn = null;
       }
     }
@@ -640,7 +834,7 @@
       stopSpeaking();
       activeSpeakBtn = btn;
       btn.classList.add("speaking");
-      btn.textContent = "⏹ Stop";
+      setBtnIconLabel(btn, "stop", "Stop");
 
       try {
         const res = await fetch("/api/tts", {
@@ -754,7 +948,7 @@
 
     function resetMicButtons() {
       micBtn.classList.remove("recording");
-      micBtn.textContent = "Mic";
+      micBtn.querySelector("span").textContent = "Mic";
       cancelMicBtn.hidden = true;
     }
 
@@ -835,7 +1029,7 @@
 
         mediaRecorder.start();
         micBtn.classList.add("recording");
-        micBtn.textContent = "Stop";
+        micBtn.querySelector("span").textContent = "Stop";
         cancelMicBtn.hidden = false;
         statusBar.textContent = "Recording... click Stop to send or Cancel to discard.";
       } catch (err) {
