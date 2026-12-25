@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HR &amp; IT Helpdesk Assistant</title>
+  <link rel="icon" href="data:," />
   <style>
     :root {
       --bg: #0f172a;
@@ -229,6 +230,7 @@
     <form id="chat-form" class="composer">
       <input
         id="message-input"
+        name="message"
         type="text"
         placeholder="Ask about HR policies, leave balance, or IT support..."
         autocomplete="off"
@@ -249,15 +251,22 @@
     const newSessionBtn = document.getElementById("new-session-btn");
 
     const SESSION_KEY = "helpdesk_session_id";
+    function generateSessionId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return "sess-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    }
+
     let sessionId = localStorage.getItem(SESSION_KEY);
     if (!sessionId) {
-      sessionId = crypto.randomUUID();
+      sessionId = generateSessionId();
       localStorage.setItem(SESSION_KEY, sessionId);
     }
     sessionLabel.textContent = `Session: ${sessionId.slice(0, 8)}`;
 
     newSessionBtn.addEventListener("click", () => {
-      sessionId = crypto.randomUUID();
+      sessionId = generateSessionId();
       localStorage.setItem(SESSION_KEY, sessionId);
       sessionLabel.textContent = `Session: ${sessionId.slice(0, 8)}`;
       chatLog.innerHTML = "";
