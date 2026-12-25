@@ -1,0 +1,19 @@
+[project]
+name = "goaified-assignment"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Anupam2000", email = "anupamsahoo2000@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "langchain>=1.7.1",
+]
+
+[project.scripts]
+goaified-assignment = "goaified_assignment:main"
+
+[build-system]
+requires = ["uv_build>=0.12.22,<0.13.0"]
+build-backend = "uv_build"
