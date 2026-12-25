@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     embedding_model: str = Field(default="gemini-embedding-2-001")
     embedding_dimensions: int = Field(default=768)
     stt_model: str = Field(default="whisper-large-v3-turbo")
-    tts_model: str = Field(default="fishaudio/s3-pro")
+    tts_model: str = Field(default="fish-audio/s3-pro:free")
 
     monday_api_key: str | None = Field(default=None)
     monday_board_id: str | None = Field(default=None)
