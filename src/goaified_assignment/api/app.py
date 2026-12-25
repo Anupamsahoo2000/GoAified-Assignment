@@ -1,3 +1,4 @@
+import asyncio
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -49,6 +50,13 @@ def _get_app_settings(app: FastAPI) -> Settings:
     return settings
 
 
+def _check_db(database_url: str) -> None:
+    with psycopg.connect(database_url) as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM policy_chunks LIMIT 1")
+            cur.fetchone()
+
+
 def create_app(init_lifespan: bool = True) -> FastAPI:
     """Create and configure the FastAPI application."""
 
@@ -58,7 +66,12 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
         app_instance.state.settings = settings
 
         if POLICIES_DIR.exists():
-            ingest_policies(POLICIES_DIR, settings, force=False)
+            await asyncio.to_thread(
+                ingest_policies,
+                POLICIES_DIR,
+                settings,
+                force=False,
+            )
 
         mcp_client = MultiServerMCPClient(
             {
@@ -94,10 +107,7 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
     async def health() -> JSONResponse:
         settings = _get_app_settings(app_instance)
         try:
-            with psycopg.connect(settings.database_url) as conn:
-                with conn.cursor() as cur:
-                    cur.execute("SELECT 1 FROM policy_chunks LIMIT 1")
-                    cur.fetchone()
+            await asyncio.to_thread(_check_db, settings.database_url)
             return JSONResponse(status_code=200, content={"status": "ok", "db": "ok"})
         except Exception as exc:
             return JSONResponse(
@@ -137,11 +147,20 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
             raise HTTPException(status_code=400, detail="Audio file is empty.")
 
         settings = _get_app_settings(app_instance)
-        transcript = transcribe_audio(
-            audio_bytes,
-            audio.filename or "audio.webm",
-            settings,
-        ).strip()
+        try:
+            transcript = (
+                await asyncio.to_thread(
+                    transcribe_audio,
+                    audio_bytes,
+                    audio.filename or "audio.webm",
+                    settings,
+                )
+            ).strip()
+        except Exception as exc:
+            raise HTTPException(
+                status_code=502,
+                detail="Speech transcription failed.",
+            ) from exc
         if not transcript:
             raise HTTPException(
                 status_code=400,
@@ -157,7 +176,8 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
             transcript,
             session_id or "default",
         )
-        audio_b64, audio_mime, tts_fallback = synthesize_speech(
+        audio_b64, audio_mime, tts_fallback = await asyncio.to_thread(
+            synthesize_speech,
             result["answer"],
             settings,
         )

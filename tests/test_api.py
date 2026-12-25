@@ -101,6 +101,24 @@ def test_voice_rejects_empty_audio_and_blank_transcript():
     assert blank_res.status_code == 400
 
 
+def test_voice_returns_502_when_transcription_fails():
+    app = create_app(init_lifespan=False)
+    app.state.graph = object()
+    client = TestClient(app)
+
+    with patch(
+        "goaified_assignment.api.app.transcribe_audio",
+        side_effect=RuntimeError("Groq upstream error"),
+    ):
+        res = client.post(
+            "/api/voice",
+            files={"audio": ("q.webm", b"fake-audio", "audio/webm")},
+        )
+
+    assert res.status_code == 502
+    assert res.json() == {"detail": "Speech transcription failed."}
+
+
 def test_voice_applies_guardrails_and_tts_fallback():
     app = create_app(init_lifespan=False)
     app.state.graph = object()

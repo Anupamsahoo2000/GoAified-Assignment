@@ -298,8 +298,10 @@
     }
 
     function setBusy(busy, statusText = "Ready") {
+      const isRecording = Boolean(mediaRecorder && mediaRecorder.state === "recording");
       sendBtn.disabled = busy;
       messageInput.disabled = busy;
+      micBtn.disabled = busy && !isRecording;
       statusBar.textContent = statusText;
     }
 
