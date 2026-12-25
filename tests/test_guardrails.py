@@ -122,3 +122,15 @@ async def test_acheck_input_guardrail_uses_async_llm_fallback():
     assert oos_llm.called is True
     assert allowed is False
     assert reason == "out_of_scope"
+
+    # Short (<= 12 words) ambiguous out-of-scope query with has_history=True
+    # must still reach the LLM classifier instead of bypassing it
+    short_oos_llm = AsyncClassifierLLM("OUT_OF_SCOPE")
+    allowed, reason, _ = await acheck_input_guardrail(
+        "What is the capital of France?",
+        llm=short_oos_llm,
+        has_history=True,
+    )
+    assert short_oos_llm.called is True
+    assert allowed is False
+    assert reason == "out_of_scope"

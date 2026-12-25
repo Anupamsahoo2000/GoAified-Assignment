@@ -117,7 +117,7 @@ async def _aclassify_with_llm(text: str, llm: Any, has_history: bool = False) ->
 
 
 def _deterministic_guardrail_check(
-    text: str, has_history: bool = False
+    text: str,
 ) -> tuple[bool, str | None, str | None] | None:
     """Run deterministic guardrail checks.
 
@@ -142,9 +142,6 @@ def _deterministic_guardrail_check(
         if pattern.search(cleaned):
             return False, "out_of_scope", _OUT_OF_SCOPE_REFUSAL
 
-    if has_history and len(cleaned.split()) <= 12:
-        return True, None, None
-
     return None
 
 
@@ -155,7 +152,7 @@ def check_input_guardrail(
 
     Returns (allowed, reason_code, refusal_message).
     """
-    decision = _deterministic_guardrail_check(text, has_history=has_history)
+    decision = _deterministic_guardrail_check(text)
     if decision is not None:
         return decision
 
@@ -173,7 +170,7 @@ async def acheck_input_guardrail(
     text: str, llm: Any = None, has_history: bool = False
 ) -> tuple[bool, str | None, str | None]:
     """Async version of check_input_guardrail using await llm.ainvoke(...) for fallback."""
-    decision = _deterministic_guardrail_check(text, has_history=has_history)
+    decision = _deterministic_guardrail_check(text)
     if decision is not None:
         return decision
 
