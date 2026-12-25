@@ -216,6 +216,8 @@
       margin-top: 8px;
       display: flex;
       justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .btn-speak {
@@ -263,6 +265,7 @@
         autocomplete="off"
       />
       <button id="mic-btn" class="btn-mic" type="button" title="Record voice question">Mic</button>
+      <button id="cancel-mic-btn" class="btn-secondary" type="button" hidden title="Cancel voice recording">Cancel</button>
       <button id="send-btn" class="btn-primary" type="submit">Send</button>
     </form>
   </div>
@@ -273,6 +276,7 @@
     const messageInput = document.getElementById("message-input");
     const sendBtn = document.getElementById("send-btn");
     const micBtn = document.getElementById("mic-btn");
+    const cancelMicBtn = document.getElementById("cancel-mic-btn");
     const statusBar = document.getElementById("status-bar");
     const sessionLabel = document.getElementById("session-label");
     const newSessionBtn = document.getElementById("new-session-btn");
@@ -329,21 +333,72 @@
         div.appendChild(sourcesEl);
       }
 
-      if (role === "assistant" && text) {
+      if (text) {
         const actionsEl = document.createElement("div");
         actionsEl.className = "msg-actions";
-        const speakBtn = document.createElement("button");
-        speakBtn.type = "button";
-        speakBtn.className = "btn-speak";
-        speakBtn.textContent = "🔊 Listen";
-        speakBtn.title = "Read answer aloud";
-        speakBtn.addEventListener("click", () => toggleSpeakAnswer(text, speakBtn));
-        actionsEl.appendChild(speakBtn);
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn-speak";
+        copyBtn.textContent = "📋 Copy";
+        copyBtn.title = "Copy message";
+        copyBtn.addEventListener("click", () => copyText(text, copyBtn));
+        actionsEl.appendChild(copyBtn);
+
+        if (role === "user") {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-speak";
+          editBtn.textContent = "✏️ Edit";
+          editBtn.title = "Edit and resend";
+          editBtn.addEventListener("click", () => {
+            messageInput.value = text;
+            messageInput.focus();
+            messageInput.setSelectionRange(text.length, text.length);
+            statusBar.textContent = "Editing message — update and click Send.";
+          });
+          actionsEl.appendChild(editBtn);
+        }
+
+        if (role === "assistant") {
+          const speakBtn = document.createElement("button");
+          speakBtn.type = "button";
+          speakBtn.className = "btn-speak";
+          speakBtn.textContent = "🔊 Listen";
+          speakBtn.title = "Read answer aloud";
+          speakBtn.addEventListener("click", () => toggleSpeakAnswer(text, speakBtn));
+          actionsEl.appendChild(speakBtn);
+        }
+
         div.appendChild(actionsEl);
       }
 
       chatLog.appendChild(div);
       chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    async function copyText(text, btn) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        const prev = btn.textContent;
+        btn.textContent = "✓ Copied";
+        setTimeout(() => {
+          btn.textContent = prev;
+        }, 1500);
+      } catch {
+        statusBar.textContent = "Could not copy to clipboard.";
+      }
     }
 
     let activeAudio = null;
@@ -483,12 +538,28 @@
 
     let mediaRecorder = null;
     let audioChunks = [];
+    let recordingCancelled = false;
+
+    function resetMicButtons() {
+      micBtn.classList.remove("recording");
+      micBtn.textContent = "Mic";
+      cancelMicBtn.hidden = true;
+    }
+
+    cancelMicBtn.addEventListener("click", () => {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        recordingCancelled = true;
+        mediaRecorder.stop();
+        resetMicButtons();
+        statusBar.textContent = "Recording cancelled.";
+      }
+    });
 
     micBtn.addEventListener("click", async () => {
       if (mediaRecorder && mediaRecorder.state === "recording") {
+        recordingCancelled = false;
         mediaRecorder.stop();
-        micBtn.classList.remove("recording");
-        micBtn.textContent = "Mic";
+        resetMicButtons();
         return;
       }
 
@@ -502,6 +573,7 @@
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = [];
+        recordingCancelled = false;
         mediaRecorder = new MediaRecorder(stream);
 
         mediaRecorder.ondataavailable = (event) => {
@@ -510,6 +582,12 @@
 
         mediaRecorder.onstop = async () => {
           stream.getTracks().forEach((track) => track.stop());
+          resetMicButtons();
+          if (recordingCancelled) {
+            recordingCancelled = false;
+            audioChunks = [];
+            return;
+          }
           const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
           const formData = new FormData();
           formData.append("audio", blob, "recording.webm");
@@ -546,7 +624,8 @@
         mediaRecorder.start();
         micBtn.classList.add("recording");
         micBtn.textContent = "Stop";
-        statusBar.textContent = "Recording... click Stop when done.";
+        cancelMicBtn.hidden = false;
+        statusBar.textContent = "Recording... click Stop to send or Cancel to discard.";
       } catch (err) {
         statusBar.textContent = `Microphone error: ${err.message}`;
       }
