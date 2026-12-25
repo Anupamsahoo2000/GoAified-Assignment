@@ -247,3 +247,52 @@ def test_synthesize_speech_success_and_fallbacks():
     mock_http.post.side_effect = RuntimeError("timeout")
     with patch("goaified_assignment.voice.stt_tts.httpx.Client", return_value=mock_http):
         assert synthesize_speech("Hello world", settings) == (None, None, True)
+
+
+def test_voice_checks_graph_before_transcribing():
+    app = create_app(init_lifespan=False)
+    client = TestClient(app)
+
+    with patch("goaified_assignment.api.app.transcribe_audio") as mock_transcribe:
+        res = client.post(
+            "/api/voice",
+            files={"audio": ("q.webm", b"fake-audio", "audio/webm")},
+        )
+
+    assert res.status_code == 503
+    assert res.json() == {"detail": "Agent graph is not initialized."}
+    mock_transcribe.assert_not_called()
+
+
+def test_lifespan_passes_database_url_to_mcp_and_ingests_policies():
+    fake_settings = Settings(
+        _env_file=None,
+        database_url="postgresql://postgres:secret@db:5432/helpdesk",
+        openrouter_api_key="or-test",
+    )
+    fake_mcp_client = MagicMock()
+    fake_mcp_client.get_tools = AsyncMock(return_value=[])
+    fake_graph = object()
+
+    with (
+        patch("goaified_assignment.api.app.get_settings", return_value=fake_settings),
+        patch("goaified_assignment.api.app.ingest_policies", return_value=0) as mock_ingest,
+        patch(
+            "goaified_assignment.api.app.MultiServerMCPClient",
+            return_value=fake_mcp_client,
+        ) as mock_mcp_cls,
+        patch(
+            "goaified_assignment.api.app.build_helpdesk_graph",
+            return_value=fake_graph,
+        ) as mock_build_graph,
+    ):
+        app = create_app(init_lifespan=True)
+        with TestClient(app):
+            assert app.state.graph is fake_graph
+
+    mock_ingest.assert_called_once()
+    mcp_config = mock_mcp_cls.call_args.args[0]
+    assert mcp_config["helpdesk"]["env"] == {
+        "DATABASE_URL": "postgresql://postgres:secret@db:5432/helpdesk"
+    }
+    mock_build_graph.assert_called_once_with(mcp_tools=[], settings=fake_settings)

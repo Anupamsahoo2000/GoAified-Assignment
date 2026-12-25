@@ -1,9 +1,12 @@
 import base64
+import logging
 
 import httpx
 from groq import Groq
 
 from goaified_assignment.config import Settings
+
+logger = logging.getLogger(__name__)
 
 
 def transcribe_audio(audio_bytes: bytes, filename: str, settings: Settings) -> str:
@@ -45,6 +48,11 @@ def synthesize_speech(
         with httpx.Client(timeout=15.0) as client:
             response = client.post(url, headers=headers, json=payload)
         if response.status_code != 200 or not response.content:
+            logger.warning(
+                "TTS synthesis failed with status=%s, empty_body=%s",
+                response.status_code,
+                not response.content,
+            )
             return None, None, True
 
         content_type = (
@@ -54,9 +62,11 @@ def synthesize_speech(
             .lower()
         )
         if not content_type.startswith("audio/"):
+            logger.warning("TTS synthesis returned unexpected content-type: %s", content_type)
             return None, None, True
 
         encoded = base64.b64encode(response.content).decode("ascii")
         return encoded, content_type, False
-    except Exception:
+    except Exception as exc:
+        logger.warning("TTS synthesis failed with exception: %s", exc)
         return None, None, True

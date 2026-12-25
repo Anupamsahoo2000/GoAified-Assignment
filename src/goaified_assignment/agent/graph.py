@@ -26,6 +26,8 @@ _SYSTEM_PROMPT = (
     "employee profiles, leave balances, or existing tickets, and use `create_ticket` "
     "when a user needs a new HR or IT support ticket created. "
     "When answering from policy documents, cite sources using `[source_doc | section]`. "
+    "If nothing in the HR/IT policies or employee records answers the question, reply: "
+    '"I don\'t have that information in the HR/IT policies or employee records." '
     "Never expose sensitive PII such as SSNs, personal emails, phone numbers, or salaries."
 )
 
@@ -56,6 +58,17 @@ def _extract_text(content: Any) -> str:
     return str(content)
 
 
+def _collect_citations(text: str) -> list[str]:
+    seen: set[str] = set()
+    sources: list[str] = []
+    for match in _SOURCE_PATTERN.findall(text):
+        cleaned = " | ".join(part.strip() for part in match.split("|", 1))
+        if cleaned not in seen:
+            seen.add(cleaned)
+            sources.append(cleaned)
+    return sources
+
+
 def _extract_sources(messages: list[BaseMessage]) -> list[str]:
     """Extract unique `[source_doc | section]` citations from current-turn messages."""
     last_human_idx = -1
@@ -65,17 +78,30 @@ def _extract_sources(messages: list[BaseMessage]) -> list[str]:
             break
 
     turn_messages = messages[last_human_idx + 1 :] if last_human_idx >= 0 else messages
+
+    last_ai: AIMessage | None = None
+    for msg in reversed(turn_messages):
+        if isinstance(msg, AIMessage):
+            last_ai = msg
+            break
+
+    if last_ai is not None:
+        ai_text = _extract_text(last_ai.content)
+        lowered = ai_text.lower()
+        if "don't have that information" in lowered or "do not have that information" in lowered:
+            return []
+        ai_sources = _collect_citations(ai_text)
+        if ai_sources:
+            return ai_sources
+
     seen: set[str] = set()
     sources: list[str] = []
-
     for msg in turn_messages:
-        if isinstance(msg, (ToolMessage, AIMessage)):
-            text = _extract_text(msg.content)
-            for match in _SOURCE_PATTERN.findall(text):
-                cleaned = " | ".join(part.strip() for part in match.split("|", 1))
-                if cleaned not in seen:
-                    seen.add(cleaned)
-                    sources.append(cleaned)
+        if isinstance(msg, ToolMessage):
+            for citation in _collect_citations(_extract_text(msg.content)):
+                if citation not in seen:
+                    seen.add(citation)
+                    sources.append(citation)
 
     return sources
 

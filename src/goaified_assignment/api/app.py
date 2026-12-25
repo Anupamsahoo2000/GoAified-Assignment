@@ -79,6 +79,7 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
                     "command": sys.executable,
                     "args": ["-m", "goaified_assignment.mcp_server.server"],
                     "transport": "stdio",
+                    "env": {"DATABASE_URL": settings.database_url},
                 }
             }
         )
@@ -142,6 +143,10 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
         audio: UploadFile = File(...),
         session_id: str = Form("default"),
     ) -> VoiceResponse:
+        graph = getattr(app_instance.state, "graph", None)
+        if graph is None:
+            raise HTTPException(status_code=503, detail="Agent graph is not initialized.")
+
         audio_bytes = await audio.read()
         if not audio_bytes:
             raise HTTPException(status_code=400, detail="Audio file is empty.")
@@ -166,10 +171,6 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
                 status_code=400,
                 detail="Could not transcribe any speech from audio.",
             )
-
-        graph = getattr(app_instance.state, "graph", None)
-        if graph is None:
-            raise HTTPException(status_code=503, detail="Agent graph is not initialized.")
 
         result = await run_agent(
             graph,

@@ -23,9 +23,13 @@ def rag_search(query: str, top_k: int = 4) -> str:
             cur.execute(
                 """
                 SELECT source_doc, section, content
-                FROM policy_chunks
-                ORDER BY embedding <=> %s::vector
-                LIMIT %s
+                FROM (
+                    SELECT source_doc, section, content, embedding <=> %s::vector AS distance
+                    FROM policy_chunks
+                    ORDER BY distance
+                    LIMIT %s
+                ) ranked
+                WHERE distance <= 0.60
                 """,
                 (query_vector, top_k),
             )

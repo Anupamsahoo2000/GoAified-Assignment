@@ -149,6 +149,7 @@ def test_rag_search_returns_formatted_excerpts(monkeypatch):
     sql, params = cursor.execute.call_args.args
     assert "<=>" in sql
     assert "::vector" in sql
+    assert "distance <= 0.60" in sql
     assert params[0].startswith("[0.5")
     assert params[1] == 2
 

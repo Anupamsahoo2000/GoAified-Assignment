@@ -322,6 +322,19 @@
       }
     }
 
+    async function readJsonSafely(res) {
+      const rawText = await res.text();
+      let data = null;
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          data = null;
+        }
+      }
+      return { data, rawText };
+    }
+
     chatForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const message = messageInput.value.trim();
@@ -337,9 +350,12 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message, session_id: sessionId }),
         });
-        const data = await res.json();
+        const { data, rawText } = await readJsonSafely(res);
         if (!res.ok) {
-          appendMessage("assistant", data.detail || "Request failed.", { blocked: true });
+          const detail = (data && data.detail) || rawText || `Request failed (HTTP ${res.status}).`;
+          appendMessage("assistant", detail, { blocked: true });
+        } else if (!data) {
+          appendMessage("assistant", "Received invalid JSON from server.", { blocked: true });
         } else {
           appendMessage("assistant", data.answer, {
             sources: data.sources,
@@ -392,9 +408,12 @@
               method: "POST",
               body: formData,
             });
-            const data = await res.json();
+            const { data, rawText } = await readJsonSafely(res);
             if (!res.ok) {
-              appendMessage("assistant", data.detail || "Voice request failed.", { blocked: true });
+              const detail = (data && data.detail) || rawText || `Voice request failed (HTTP ${res.status}).`;
+              appendMessage("assistant", detail, { blocked: true });
+            } else if (!data) {
+              appendMessage("assistant", "Received invalid JSON from server.", { blocked: true });
             } else {
               appendMessage("user", data.transcript);
               appendMessage("assistant", data.answer, {

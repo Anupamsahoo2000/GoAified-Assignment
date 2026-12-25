@@ -244,3 +244,70 @@ async def test_input_guardrail_node_uses_llm_fallback_for_ambiguous_queries():
     )
     assert blocked_res["blocked"] is True
     assert blocked_res["guardrail_reason"] == "out_of_scope"
+
+
+@pytest.mark.asyncio
+async def test_extract_sources_returns_empty_on_unanswerable_and_prefers_final_ai(monkeypatch):
+    monkeypatch.setattr(
+        "goaified_assignment.agent.graph.rag_search",
+        lambda query, top_k=4: (
+            "[hr_policy.md | Leave Policy]\nSome text.\n\n"
+            "[hr_policy.md | Extra Section]\nOther text."
+        ),
+    )
+
+    def unanswerable_responder(messages, call_idx):
+        if call_idx == 1:
+            return AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "id": "call_rag_u",
+                        "name": "rag_search",
+                        "args": {"query": "dental insurance Japan", "top_k": 4},
+                    }
+                ],
+            )
+        return AIMessage(
+            content="I don't have that information in the HR/IT policies or employee records."
+        )
+
+    graph_u = build_helpdesk_graph(
+        mcp_tools=[],
+        settings=Settings(),
+        llm=FakeBoundLLM(unanswerable_responder),
+    )
+    res_u = await run_agent(
+        graph_u,
+        "What is our dental insurance policy in Japan?",
+        session_id="s-unanswerable",
+    )
+    assert res_u["sources"] == []
+
+    def selective_responder(messages, call_idx):
+        if call_idx == 1:
+            return AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "id": "call_rag_s",
+                        "name": "rag_search",
+                        "args": {"query": "leave policy", "top_k": 4},
+                    }
+                ],
+            )
+        return AIMessage(
+            content="Employees receive 20 PTO days [hr_policy.md | Leave Policy]."
+        )
+
+    graph_s = build_helpdesk_graph(
+        mcp_tools=[],
+        settings=Settings(),
+        llm=FakeBoundLLM(selective_responder),
+    )
+    res_s = await run_agent(
+        graph_s,
+        "What is the leave policy?",
+        session_id="s-selective",
+    )
+    assert res_s["sources"] == ["hr_policy.md | Leave Policy"]

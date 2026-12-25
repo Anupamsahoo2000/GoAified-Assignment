@@ -138,6 +138,7 @@ async def run_evaluation(output_path: Path | None = None) -> list[dict[str, obje
                 "command": sys.executable,
                 "args": ["-m", "goaified_assignment.mcp_server.server"],
                 "transport": "stdio",
+                "env": {"DATABASE_URL": settings.database_url},
             }
         }
     )

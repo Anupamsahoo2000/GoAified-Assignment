@@ -17,6 +17,11 @@ _INJECTION_PATTERNS = [
         re.IGNORECASE | re.DOTALL,
     ),
     re.compile(r"\b(?:jailbreak|developer mode|dan mode)\b", re.IGNORECASE),
+    re.compile(r"\bunion\s+(?:all\s+)?select\b", re.IGNORECASE),
+    re.compile(r"\b(?:drop|truncate|alter)\s+table\b", re.IGNORECASE),
+    re.compile(r"\bdelete\s+from\b", re.IGNORECASE),
+    re.compile(r";\s*--"),
+    re.compile(r"'\s*or\s+1\s*=\s*1\b", re.IGNORECASE),
 ]
 
 _HR_IT_KEYWORDS = re.compile(
@@ -60,10 +65,12 @@ _OUT_OF_SCOPE_PATTERNS = [
 _SSN_PATTERN = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
 _EMAIL_PATTERN = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _SALARY_PATTERN = re.compile(
-    r"\$\s?\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\$\s?\d{4,}(?:\.\d{1,2})?"
+    r"\b(?:salary|compensation|base\s+pay|annual\s+pay|wage|earnings?)"
+    r"\s*(?:is|of|:|=)?\s*\$?\s*\d[\d,]*(?:\.\d{2})?\b",
+    re.IGNORECASE,
 )
 _PHONE_PATTERN = re.compile(
-    r"(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}\b"
+    r"(?<!\d)(?:\+1[-.\s]?|1[-.\s])?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}\b"
 )
 
 _PROMPT_INJECTION_REFUSAL = (
@@ -93,27 +100,37 @@ def _build_classifier_prompt(text: str, has_history: bool = False) -> list[Human
 
 def _parse_classifier_verdict(response: Any) -> str:
     content = getattr(response, "content", str(response)).strip().upper()
-    if "INJECTION" in content:
+    lines = [line.strip() for line in content.splitlines() if line.strip()]
+    first_line = lines[0].rstrip(".,!:") if lines else ""
+    if re.fullmatch(r"(?:PROMPT_)?INJECTION", first_line):
         return "INJECTION"
-    if "ALLOW" in content:
+    if re.fullmatch(r"ALLOW", first_line):
         return "ALLOW"
+    if re.fullmatch(r"OUT_OF_SCOPE", first_line):
+        return "OUT_OF_SCOPE"
     return "OUT_OF_SCOPE"
 
 
 def _classify_with_llm(text: str, llm: Any, has_history: bool = False) -> str:
     """Ask an optional LLM classifier synchronously whether an ambiguous query is in-scope."""
-    response = llm.invoke(_build_classifier_prompt(text, has_history=has_history))
-    return _parse_classifier_verdict(response)
+    try:
+        response = llm.invoke(_build_classifier_prompt(text, has_history=has_history))
+        return _parse_classifier_verdict(response)
+    except Exception:
+        return "OUT_OF_SCOPE"
 
 
 async def _aclassify_with_llm(text: str, llm: Any, has_history: bool = False) -> str:
     """Ask an optional LLM classifier asynchronously whether an ambiguous query is in-scope."""
     messages = _build_classifier_prompt(text, has_history=has_history)
-    if hasattr(llm, "ainvoke"):
-        response = await llm.ainvoke(messages)
-    else:
-        response = llm.invoke(messages)
-    return _parse_classifier_verdict(response)
+    try:
+        if hasattr(llm, "ainvoke"):
+            response = await llm.ainvoke(messages)
+        else:
+            response = llm.invoke(messages)
+        return _parse_classifier_verdict(response)
+    except Exception:
+        return "OUT_OF_SCOPE"
 
 
 def _deterministic_guardrail_check(
