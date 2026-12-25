@@ -15,7 +15,7 @@ An AI-powered internal HR & IT Helpdesk Assistant built with **LangGraph**, **Fa
   - `get_employee_profile(employee_id)`
   - `list_employee_tickets(employee_id)`
   - `run_readonly_sql(query)` (validated single `SELECT` query, capped at 25 rows)
-- **Ticket Creation (`src/goaified_assignment/tools/tickets.py`)**: `create_ticket` persists new HR/IT tickets (`HR`/`IT`, `low`/`medium`/`high`) in PostgreSQL and optionally syncs to monday.com when `MONDAY_API_KEY` and `MONDAY_BOARD_ID` are configured.
+- **Ticket Creation (`src/goaified_assignment/tools/tickets.py`)**: `create_ticket` persists new HR/IT tickets (`HR`/`IT`, `low`/`medium`/`high`) in PostgreSQL.
 - **FastAPI & Voice Interface (`src/goaified_assignment/api/app.py`, `src/goaified_assignment/voice/stt_tts.py`, `static/index.html`)**:
   - `GET /` — Web chat & voice UI
   - `GET /health` — Database readiness check
@@ -37,9 +37,6 @@ Required variables:
 - `OPENROUTER_API_KEY` (for Fish Audio S3 Pro TTS)
 - `GEMINI_API_KEY` (or `GOOGLE_API_KEY`)
 - `GROQ_API_KEY` (for `ChatGroq` LLM and Whisper STT)
-
-Optional:
-- `MONDAY_API_KEY` and `MONDAY_BOARD_ID` (for monday.com ticket sync)
 
 ### 2. Local Development with `uv`
 

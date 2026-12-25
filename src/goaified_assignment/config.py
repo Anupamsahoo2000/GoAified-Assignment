@@ -41,9 +41,6 @@ class Settings(BaseSettings):
     stt_model: str = Field(default="whisper-large-v3-turbo")
     tts_model: str = Field(default="fish-audio/s3-pro:free")
 
-    monday_api_key: str | None = Field(default=None)
-    monday_board_id: str | None = Field(default=None)
-
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
