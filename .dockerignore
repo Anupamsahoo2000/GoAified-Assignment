@@ -1,0 +1,14 @@
+.git
+.gitignore
+.venv
+.env
+.pytest_cache
+.superpowers
+__pycache__
+*.py[cod]
+*.egg-info
+build
+dist
+docs
+tests
+eval_results.md
