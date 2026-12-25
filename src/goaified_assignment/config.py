@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     )
 
     llm_model: str = Field(default="qwen/qwen3.8-27b")
-    embedding_model: str = Field(default="gemini-embedding-2-001")
+    embedding_model: str = Field(default="gemini-embedding-2")
     embedding_dimensions: int = Field(default=768)
     stt_model: str = Field(default="whisper-large-v3-turbo")
     tts_model: str = Field(default="fish-audio/s3-pro:free")
