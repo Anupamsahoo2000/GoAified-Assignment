@@ -112,6 +112,18 @@ def embed_texts(texts: list[str], settings: Settings) -> list[list[float]]:
             config={"output_dimensionality": settings.embedding_dimensions},
         )
         embeddings = response.embeddings or []
+        if len(embeddings) != len(batch) and len(batch) > 1:
+            embeddings = []
+            for text in batch:
+                single = client.models.embed_content(
+                    model=settings.embedding_model,
+                    contents=text,
+                    config={"output_dimensionality": settings.embedding_dimensions},
+                )
+                if not single.embeddings:
+                    raise RuntimeError("Embedding response returned empty embeddings")
+                embeddings.append(single.embeddings[0])
+
         for item in embeddings:
             if item.values is None:
                 raise RuntimeError("Embedding response returned empty vector values")
