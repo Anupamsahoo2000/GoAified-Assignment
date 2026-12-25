@@ -8,6 +8,9 @@ COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY src ./src
+COPY db ./db
+COPY data ./data
+COPY static ./static
 RUN uv sync --frozen --no-dev
 
 EXPOSE 8000
