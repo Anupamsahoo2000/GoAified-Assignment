@@ -32,7 +32,7 @@ cp .env.example .env
 ```
 
 Required variables:
-- `DATABASE_URL` (default: `postgresql://postgres:2505@localhost:5432/helpdesk`)
+- `DATABASE_URL` (default: `postgresql://postgres:postgres@localhost:5432/helpdesk`)
 - `OPENROUTER_API_KEY` (for Fish Audio S3 Pro TTS)
 - `GEMINI_API_KEY` (or `GOOGLE_API_KEY`)
 - `GROQ_API_KEY` (for `ChatGroq` LLM and Whisper STT)
